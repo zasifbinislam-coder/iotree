@@ -1,0 +1,4 @@
+User-Agent: *
+Allow: /
+
+Sitemap: https://iotree.vercel.app/sitemap.xml
