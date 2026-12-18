@@ -39,13 +39,21 @@ function createWindow() {
   const indexPath = resolveIndex();
   mainWindow.loadFile(indexPath);
 
-  // Open external links in the user's default browser, not inside the app
+  // External http(s) links open in the user's browser; every other new window
+  // (file:, custom protocols, about:blank popups) is refused.
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    if (url.startsWith('http://') || url.startsWith('https://')) {
-      shell.openExternal(url);
-      return { action: 'deny' };
+    if (/^https?:\/\//i.test(url)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+
+  // The window must never navigate away from the bundled app (a malicious link
+  // or sketch could otherwise load remote content inside this window).
+  const appUrl = require('url').pathToFileURL(indexPath).href;
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (url.split('#')[0] !== appUrl.split('#')[0]) {
+      event.preventDefault();
+      if (/^https?:\/\//i.test(url)) shell.openExternal(url);
     }
-    return { action: 'allow' };
   });
 
   if (openDevToolsOnLaunch) mainWindow.webContents.openDevTools({ mode: 'detach' });

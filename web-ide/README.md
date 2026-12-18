@@ -100,3 +100,9 @@ wired to.
 
 3-column dark-themed editor; nothing is loaded from a CDN, so it works
 fully offline as a static site.
+
+## Security note
+
+The simulator transpiles the sketch to JavaScript and runs it in the page
+(`new Function` in `sim-engine.js`). Only run sketches you wrote or trust —
+a pasted sketch from the internet runs with the page's privileges.

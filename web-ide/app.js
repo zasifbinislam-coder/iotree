@@ -87,14 +87,14 @@ function populateCatalog() {
     if (!items.length) return;
     const group = document.createElement('div');
     group.className = 'cat-group';
-    group.innerHTML = `<div class="cat-group-title">${cat}</div>`;
+    group.innerHTML = `<div class="cat-group-title">${esc(cat)}</div>`;
     items.forEach(([id, c]) => {
       const div = document.createElement('div');
       div.className = 'cat-item';
       div.dataset.compId = id;
       div.dataset.cat = cat;
-      div.innerHTML = `<div class="lbl">${c.label}</div>
-        <span class="pins-hint">${c.pins.map(p => p.label).join(' / ')}</span>`;
+      div.innerHTML = `<div class="lbl">${esc(c.label)}</div>
+        <span class="pins-hint">${esc(c.pins.map(p => p.label).join(' / '))}</span>`;
       div.addEventListener('click', () => addComponent(id));
       group.appendChild(div);
     });
@@ -576,7 +576,7 @@ function refreshOutput() {
   } else {
     libs.forEach(l => {
       const li = document.createElement('li');
-      li.innerHTML = `<code>${l}</code>`;
+      li.innerHTML = `<code>${esc(l)}</code>`;
       ul.appendChild(li);
     });
   }
@@ -594,11 +594,15 @@ function refreshOutput() {
   });
 }
 
+function esc(v) {
+  return String(v).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+
 function wireEndLabel(ref) {
-  if (ref.uid === 'board') return `board:${ref.pinId}`;
+  if (ref.uid === 'board') return `board:${esc(ref.pinId)}`;
   const c = state.components.find(x => x.uid === ref.uid);
-  if (!c) return ref.uid + ':' + ref.pinId;
-  return `${c.type}/${c.uid}:${ref.pinId}`;
+  if (!c) return esc(ref.uid) + ':' + esc(ref.pinId);
+  return `${esc(c.type)}/${esc(c.uid)}:${esc(ref.pinId)}`;
 }
 
 function highlightCpp(code) {
@@ -666,7 +670,7 @@ function renderWidgets() {
     row.dataset.uid = uid;
 
     const label = comp.state.label || def.label.split(' (')[0];
-    row.innerHTML = `<div class="widget-name">${uid}<small>${label}</small></div>`;
+    row.innerHTML = `<div class="widget-name">${esc(uid)}<small>${esc(label)}</small></div>`;
 
     const ctl = document.createElement('div');
     ctl.className = 'widget-ctl';
